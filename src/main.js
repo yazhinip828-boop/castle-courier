@@ -60,6 +60,9 @@ function initCanvas() {
 }
 
 window.addEventListener("keydown", (event) => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
+    event.preventDefault();
+  }
   state.keys.add(event.code);
 
   if (event.code === "Enter" || event.code === "Space") {
@@ -75,6 +78,10 @@ window.addEventListener("keydown", (event) => {
 
 window.addEventListener("keyup", (event) => {
   state.keys.delete(event.code);
+});
+
+window.addEventListener("blur", () => {
+  state.keys.clear();
 });
 
 function renderHUD(context) {

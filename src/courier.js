@@ -1,8 +1,15 @@
 import { PALETTE } from "./config.js";
 
-const GRAVITY = 980;
-const MOVE_SPEED = 240;
-const JUMP_VELOCITY = -460;
+const GRAVITY = 1100;
+const MAX_SPEED = 260;
+const GROUND_ACCEL = 2200;
+const GROUND_DECEL = 2600;
+const AIR_ACCEL = 1500;
+const AIR_DECEL = 900;
+const JUMP_VELOCITY = -490;
+const COYOTE_TIME = 0.1;
+const JUMP_BUFFER_TIME = 0.12;
+
 const GROUND_Y = 430;
 const GALLERY_Y = 270;
 const GALLERY_MIN_X = 150;
@@ -18,9 +25,18 @@ export function createCourier() {
     height: 36,
     facing: 1,
     onGround: true,
+    coyoteTimer: 0,
+    jumpBufferTimer: 0,
+    jumpHeldLastFrame: false,
     animState: "idle",
     animTime: 0,
   };
+}
+
+function approach(current, target, maxDelta) {
+  if (current < target) return Math.min(current + maxDelta, target);
+  if (current > target) return Math.max(current - maxDelta, target);
+  return target;
 }
 
 export function updateCourier(courier, keys, dt) {
@@ -28,15 +44,48 @@ export function updateCourier(courier, keys, dt) {
   if (keys.has("KeyA") || keys.has("ArrowLeft")) moveDir -= 1;
   if (keys.has("KeyD") || keys.has("ArrowRight")) moveDir += 1;
 
-  courier.vx = moveDir * MOVE_SPEED;
   if (moveDir !== 0) {
     courier.facing = moveDir;
   }
 
-  const wantsJump = keys.has("KeyW") || keys.has("ArrowUp") || keys.has("Space");
-  if (wantsJump && courier.onGround) {
+  // Smooth horizontal acceleration & deceleration
+  const targetVx = moveDir * MAX_SPEED;
+  const accel = courier.onGround
+    ? moveDir !== 0
+      ? GROUND_ACCEL
+      : GROUND_DECEL
+    : moveDir !== 0
+      ? AIR_ACCEL
+      : AIR_DECEL;
+  courier.vx = approach(courier.vx, targetVx, accel * dt);
+
+  // Coyote time & jump buffering
+  if (courier.onGround) {
+    courier.coyoteTimer = COYOTE_TIME;
+  } else {
+    courier.coyoteTimer = Math.max(0, courier.coyoteTimer - dt);
+  }
+
+  const jumpHeld = keys.has("KeyW") || keys.has("ArrowUp") || keys.has("Space");
+  const jumpJustPressed = jumpHeld && !courier.jumpHeldLastFrame;
+  courier.jumpHeldLastFrame = jumpHeld;
+
+  if (jumpJustPressed) {
+    courier.jumpBufferTimer = JUMP_BUFFER_TIME;
+  } else {
+    courier.jumpBufferTimer = Math.max(0, courier.jumpBufferTimer - dt);
+  }
+
+  if (courier.jumpBufferTimer > 0 && courier.coyoteTimer > 0) {
     courier.vy = JUMP_VELOCITY;
     courier.onGround = false;
+    courier.coyoteTimer = 0;
+    courier.jumpBufferTimer = 0;
+  }
+
+  // Variable jump height when releasing jump early
+  if (!jumpHeld && courier.vy < -160) {
+    courier.vy *= 0.55;
   }
 
   const prevY = courier.y;
@@ -45,7 +94,13 @@ export function updateCourier(courier, keys, dt) {
   courier.y += courier.vy * dt;
 
   // Keep inside castle walls
-  courier.x = Math.max(58, Math.min(902, courier.x));
+  if (courier.x < 58) {
+    courier.x = 58;
+    courier.vx = 0;
+  } else if (courier.x > 902) {
+    courier.x = 902;
+    courier.vx = 0;
+  }
 
   // Platform collision: upper gallery (one-way from above)
   const onGalleryX = courier.x >= GALLERY_MIN_X && courier.x <= GALLERY_MAX_X;
@@ -64,7 +119,7 @@ export function updateCourier(courier, keys, dt) {
   // Animation state
   if (!courier.onGround) {
     courier.animState = "jump";
-  } else if (Math.abs(courier.vx) > 10) {
+  } else if (Math.abs(courier.vx) > 15) {
     courier.animState = "run";
   } else {
     courier.animState = "idle";
