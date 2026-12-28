@@ -103,6 +103,7 @@ window.addEventListener("keydown", (event) => {
   } else if (
     event.code === "KeyR" &&
     (state.mode === GAME_STATES.PLAYING ||
+      state.mode === GAME_STATES.PAUSED ||
       state.mode === GAME_STATES.SHIFT_COMPLETE ||
       state.mode === GAME_STATES.GAME_OVER)
   ) {
