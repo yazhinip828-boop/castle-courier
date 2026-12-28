@@ -7,6 +7,7 @@ import {
 } from "./config.js";
 import { renderCastleEnvironment } from "./environment.js";
 import { createInitialState, startShift, togglePause, updateGameState } from "./state.js";
+import { isPointInPlayButton, renderTitleScreen } from "./titleScreen.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -17,6 +18,39 @@ if (!ctx) {
 
 const state = createInitialState();
 let lastTime = 0;
+let isHoveringPlay = false;
+
+function getCanvasCoords(event) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = LOGICAL_WIDTH / rect.width;
+  const scaleY = LOGICAL_HEIGHT / rect.height;
+  return {
+    x: (event.clientX - rect.left) * scaleX,
+    y: (event.clientY - rect.top) * scaleY,
+  };
+}
+
+canvas.addEventListener("mousemove", (event) => {
+  if (state.mode !== GAME_STATES.TITLE) {
+    isHoveringPlay = false;
+    canvas.style.cursor = "default";
+    return;
+  }
+  const { x, y } = getCanvasCoords(event);
+  isHoveringPlay = isPointInPlayButton(x, y);
+  canvas.style.cursor = isHoveringPlay ? "pointer" : "default";
+});
+
+canvas.addEventListener("click", (event) => {
+  if (state.mode !== GAME_STATES.TITLE) {
+    return;
+  }
+  const { x, y } = getCanvasCoords(event);
+  if (isPointInPlayButton(x, y)) {
+    canvas.style.cursor = "default";
+    startShift(state);
+  }
+});
 
 function initCanvas() {
   canvas.width = LOGICAL_WIDTH;
@@ -93,11 +127,7 @@ function render(context) {
   }
 
   if (state.mode === GAME_STATES.TITLE) {
-    renderOverlay(
-      context,
-      "2D Castle Courier",
-      "Press Enter or Space to begin your shift"
-    );
+    renderTitleScreen(context, state.elapsedTime, isHoveringPlay);
   } else if (state.mode === GAME_STATES.PAUSED) {
     renderOverlay(context, "Paused", "Press P or Esc to resume");
   } else if (state.mode === GAME_STATES.SHIFT_COMPLETE) {
