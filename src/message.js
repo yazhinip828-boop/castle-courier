@@ -22,6 +22,7 @@ export function createRoyalMessage(zones, excludeIndex = -1) {
     title,
     targetIndex,
     points: 100,
+    urgencyTimer: 15,
     delivered: false,
     pickupFlash: 0.4,
   };

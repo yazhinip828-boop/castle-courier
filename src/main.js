@@ -114,7 +114,8 @@ function renderHUD(context) {
   context.textBaseline = "middle";
 
   context.textAlign = "left";
-  context.fillText(`Lv ${state.level}  |  Score: ${state.score}  |  Deliveries: ${state.deliveriesCompleted}`, 32, 35);
+  const streakText = state.streak > 1 ? `  |  Streak x${state.streak}` : "";
+  context.fillText(`Lv ${state.level}  |  Score: ${state.score}  |  Deliveries: ${state.deliveriesCompleted}${streakText}`, 32, 35);
 
   context.textAlign = "center";
   context.fillStyle = firstZone.color;

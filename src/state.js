@@ -11,6 +11,7 @@ export function createInitialState() {
     elapsedTime: 0,
     score: 0,
     deliveriesCompleted: 0,
+    streak: 0,
     tutorialStep: 1,
     activeTargets: [0],
     royalMessage: null,
@@ -31,6 +32,7 @@ export function startShift(state) {
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.score = 0;
   state.deliveriesCompleted = 0;
+  state.streak = 0;
   state.tutorialStep = 1;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
   state.activeTargets = [state.royalMessage.targetIndex];
@@ -43,6 +45,7 @@ export function startNextLevel(state) {
   state.level += 1;
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.deliveriesCompleted = 0;
+  state.streak = 0;
   state.tutorialStep = 0;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
   const first = state.royalMessage.targetIndex;
@@ -76,12 +79,17 @@ export function updateGameState(state, dt) {
   updateCourier(state.courier, state.keys, dt, state.level);
   updateHazards(state.hazards, dt);
 
+  if (state.royalMessage) {
+    state.royalMessage.urgencyTimer = Math.max(0, state.royalMessage.urgencyTimer - dt);
+  }
+
   if (state.courier.invulnTimer > 0) {
     state.courier.invulnTimer = Math.max(0, state.courier.invulnTimer - dt);
   } else {
     const hitHazard = checkHazardCollision(state.courier, state.hazards);
     if (hitHazard) {
       state.score = Math.max(0, state.score - 50);
+      state.streak = 0;
       state.courier.invulnTimer = 1.2;
       state.courier.vy = -260;
       state.courier.vx = state.courier.x < hitHazard.x ? -220 : 220;
@@ -93,7 +101,10 @@ export function updateGameState(state, dt) {
     state.royalMessage.targetIndex = state.activeTargets[i];
     state.royalMessage.delivered = false;
     if (checkMessageDelivery(state.courier, state.royalMessage, CASTLE_ZONES)) {
-      state.score += state.royalMessage.points;
+      state.streak += 1;
+      const streakBonus = (state.streak - 1) * 25;
+      const speedBonus = state.royalMessage.urgencyTimer > 0 ? 50 : 0;
+      state.score += state.royalMessage.points + streakBonus + speedBonus;
       state.deliveriesCompleted += 1;
       if (state.tutorialStep === 1) {
         state.tutorialStep = 2;
