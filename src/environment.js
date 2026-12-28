@@ -9,14 +9,14 @@ const TORCH_POSITIONS = [
   { x: 650, y: 215 },
 ];
 
-export function renderCastleEnvironment(ctx, elapsedTime, activeTargetIndex) {
+export function renderCastleEnvironment(ctx, elapsedTime, activeTargets = [0]) {
   drawSkyAndDistantKeep(ctx);
   drawOuterWallsAndTowers(ctx);
   drawCastleInterior(ctx);
   drawGatesAndPathways(ctx);
   drawDecorativeElements(ctx);
   drawTorches(ctx, elapsedTime);
-  drawDeliveryStations(ctx, elapsedTime, activeTargetIndex);
+  drawDeliveryStations(ctx, elapsedTime, activeTargets);
 }
 
 function drawSkyAndDistantKeep(ctx) {
@@ -235,9 +235,9 @@ function drawTorches(ctx, elapsedTime) {
   }
 }
 
-function drawDeliveryStations(ctx, elapsedTime, activeTargetIndex) {
+function drawDeliveryStations(ctx, elapsedTime, activeTargets) {
   CASTLE_ZONES.forEach((zone, index) => {
-    const isActive = index === activeTargetIndex;
+    const isActive = activeTargets.includes(index);
     const pulse = isActive ? Math.sin(elapsedTime * 5) * 3 : 0;
 
     ctx.fillStyle = PALETTE.stoneHighlight;

@@ -40,7 +40,7 @@ function approach(current, target, maxDelta) {
   return target;
 }
 
-export function updateCourier(courier, keys, dt) {
+export function updateCourier(courier, keys, dt, level = 1) {
   let moveDir = 0;
   if (keys.has("KeyA") || keys.has("ArrowLeft")) moveDir -= 1;
   if (keys.has("KeyD") || keys.has("ArrowRight")) moveDir += 1;
@@ -98,7 +98,7 @@ export function updateCourier(courier, keys, dt) {
     courier.x = 902;
     courier.vx = 0;
   }
-  resolveHorizontalCollisions(courier);
+  resolveHorizontalCollisions(courier, level);
 
   // Vertical movement & platform/obstacle collision
   const prevY = courier.y;
@@ -117,7 +117,7 @@ export function updateCourier(courier, keys, dt) {
     courier.onGround = true;
   }
 
-  resolveVerticalCollisions(courier);
+  resolveVerticalCollisions(courier, level);
 
   // Animation state
   if (!courier.onGround) {

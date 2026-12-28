@@ -105,19 +105,20 @@ function renderHUD(context) {
   context.lineWidth = 1;
   context.strokeRect(16, 14, LOGICAL_WIDTH - 32, 42);
 
-  const activeZone = CASTLE_ZONES[state.activeTargetIndex];
+  const targetNames = state.activeTargets.map((idx) => CASTLE_ZONES[idx].name).join(" & ");
+  const firstZone = CASTLE_ZONES[state.activeTargets[0]];
 
   context.fillStyle = PALETTE.textPrimary;
   context.font = "bold 15px system-ui, sans-serif";
   context.textBaseline = "middle";
 
   context.textAlign = "left";
-  context.fillText(`Score: ${state.score}  |  Deliveries: ${state.deliveriesCompleted}`, 32, 35);
+  context.fillText(`Lv ${state.level}  |  Score: ${state.score}  |  Deliveries: ${state.deliveriesCompleted}`, 32, 35);
 
   context.textAlign = "center";
-  context.fillStyle = activeZone.color;
+  context.fillStyle = firstZone.color;
   const msgTitle = state.royalMessage ? state.royalMessage.title : "Royal Message";
-  context.fillText(`${msgTitle} → ${activeZone.name}`, LOGICAL_WIDTH / 2, 35);
+  context.fillText(`${msgTitle} → ${targetNames}`, LOGICAL_WIDTH / 2, 35);
 
   context.textAlign = "right";
   context.fillStyle = state.timeRemaining <= 15 ? PALETTE.royalCrimson : PALETTE.royalGold;
@@ -166,8 +167,8 @@ function renderOverlay(context, title, subtitle) {
 function render(context) {
   context.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-  renderCastleEnvironment(context, state.elapsedTime, state.activeTargetIndex);
-  renderObstacles(context);
+  renderCastleEnvironment(context, state.elapsedTime, state.activeTargets);
+  renderObstacles(context, state.level);
 
   if (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.PAUSED) {
     renderCourier(context, state.courier);

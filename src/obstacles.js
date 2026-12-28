@@ -12,6 +12,19 @@ export const CASTLE_OBSTACLES = [
   { x: 530, y: 234, width: 28, height: 36, type: "barrier" },
 ];
 
+const LEVEL_2_OBSTACLES = [
+  // Extra challenging ground & elevated obstacles for Level 2+
+  { x: 165, y: 382, width: 28, height: 48, type: "pillar" },
+  { x: 465, y: 386, width: 32, height: 44, type: "crate" },
+  { x: 755, y: 382, width: 28, height: 48, type: "pillar" },
+  { x: 320, y: 234, width: 26, height: 36, type: "barrier" },
+  { x: 620, y: 234, width: 26, height: 36, type: "barrier" },
+];
+
+export function getObstaclesForLevel(level = 1) {
+  return level >= 2 ? [...CASTLE_OBSTACLES, ...LEVEL_2_OBSTACLES] : CASTLE_OBSTACLES;
+}
+
 function getCourierBox(courier) {
   const halfW = courier.width / 2;
   return {
@@ -23,8 +36,8 @@ function getCourierBox(courier) {
   };
 }
 
-export function resolveHorizontalCollisions(courier) {
-  for (const obs of CASTLE_OBSTACLES) {
+export function resolveHorizontalCollisions(courier, level = 1) {
+  for (const obs of getObstaclesForLevel(level)) {
     const box = getCourierBox(courier);
     const obsRight = obs.x + obs.width;
     const obsBottom = obs.y + obs.height;
@@ -41,8 +54,8 @@ export function resolveHorizontalCollisions(courier) {
   }
 }
 
-export function resolveVerticalCollisions(courier) {
-  for (const obs of CASTLE_OBSTACLES) {
+export function resolveVerticalCollisions(courier, level = 1) {
+  for (const obs of getObstaclesForLevel(level)) {
     const box = getCourierBox(courier);
     const obsRight = obs.x + obs.width;
     const obsBottom = obs.y + obs.height;
@@ -60,8 +73,8 @@ export function resolveVerticalCollisions(courier) {
   }
 }
 
-export function renderObstacles(ctx) {
-  for (const obs of CASTLE_OBSTACLES) {
+export function renderObstacles(ctx, level = 1) {
+  for (const obs of getObstaclesForLevel(level)) {
     if (obs.type === "pillar") {
       ctx.fillStyle = PALETTE.stoneLight;
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);

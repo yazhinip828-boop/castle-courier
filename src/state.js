@@ -11,11 +11,16 @@ export function createInitialState() {
     score: 0,
     deliveriesCompleted: 0,
     tutorialStep: 1,
-    activeTargetIndex: 0,
+    activeTargets: [0],
     royalMessage: null,
     courier: createCourier(),
     keys: new Set(),
   };
+}
+
+function pickDistinctTarget(excludeIndices) {
+  const available = CASTLE_ZONES.map((_, i) => i).filter((i) => !excludeIndices.includes(i));
+  return available[Math.floor(Math.random() * available.length)];
 }
 
 export function startShift(state) {
@@ -26,7 +31,7 @@ export function startShift(state) {
   state.deliveriesCompleted = 0;
   state.tutorialStep = 1;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
-  state.activeTargetIndex = state.royalMessage.targetIndex;
+  state.activeTargets = [state.royalMessage.targetIndex];
   state.courier = createCourier();
 }
 
@@ -37,7 +42,9 @@ export function startNextLevel(state) {
   state.deliveriesCompleted = 0;
   state.tutorialStep = 0;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
-  state.activeTargetIndex = state.royalMessage.targetIndex;
+  const first = state.royalMessage.targetIndex;
+  const second = pickDistinctTarget([first]);
+  state.activeTargets = [first, second];
   state.courier = createCourier();
 }
 
@@ -62,17 +69,24 @@ export function updateGameState(state, dt) {
     return;
   }
 
-  updateCourier(state.courier, state.keys, dt);
+  updateCourier(state.courier, state.keys, dt, state.level);
 
-  if (checkMessageDelivery(state.courier, state.royalMessage, CASTLE_ZONES)) {
-    state.score += state.royalMessage.points;
-    state.deliveriesCompleted += 1;
-    if (state.tutorialStep === 1) {
-      state.tutorialStep = 2;
-    } else if (state.tutorialStep === 2) {
-      state.tutorialStep = 0;
+  for (let i = 0; i < state.activeTargets.length; i++) {
+    state.royalMessage.targetIndex = state.activeTargets[i];
+    state.royalMessage.delivered = false;
+    if (checkMessageDelivery(state.courier, state.royalMessage, CASTLE_ZONES)) {
+      state.score += state.royalMessage.points;
+      state.deliveriesCompleted += 1;
+      if (state.tutorialStep === 1) {
+        state.tutorialStep = 2;
+      } else if (state.tutorialStep === 2) {
+        state.tutorialStep = 0;
+      }
+      const nextTarget = pickDistinctTarget(state.activeTargets);
+      state.activeTargets[i] = nextTarget;
+      state.royalMessage = createRoyalMessage(CASTLE_ZONES);
+      state.royalMessage.targetIndex = state.activeTargets[0];
+      break;
     }
-    state.royalMessage = createRoyalMessage(CASTLE_ZONES, state.activeTargetIndex);
-    state.activeTargetIndex = state.royalMessage.targetIndex;
   }
 }
