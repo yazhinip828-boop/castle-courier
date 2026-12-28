@@ -1,5 +1,6 @@
 import { CASTLE_ZONES, GAME_STATES, SHIFT_DURATION_SECONDS } from "./config.js";
 import { createCourier, updateCourier } from "./courier.js";
+import { checkHazardCollision, createHazardsForLevel, updateHazards } from "./hazards.js";
 import { checkMessageDelivery, createRoyalMessage } from "./message.js";
 
 export function createInitialState() {
@@ -13,6 +14,7 @@ export function createInitialState() {
     tutorialStep: 1,
     activeTargets: [0],
     royalMessage: null,
+    hazards: [],
     courier: createCourier(),
     keys: new Set(),
   };
@@ -32,6 +34,7 @@ export function startShift(state) {
   state.tutorialStep = 1;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
   state.activeTargets = [state.royalMessage.targetIndex];
+  state.hazards = createHazardsForLevel(1);
   state.courier = createCourier();
 }
 
@@ -45,6 +48,7 @@ export function startNextLevel(state) {
   const first = state.royalMessage.targetIndex;
   const second = pickDistinctTarget([first]);
   state.activeTargets = [first, second];
+  state.hazards = createHazardsForLevel(state.level);
   state.courier = createCourier();
 }
 
@@ -70,6 +74,20 @@ export function updateGameState(state, dt) {
   }
 
   updateCourier(state.courier, state.keys, dt, state.level);
+  updateHazards(state.hazards, dt);
+
+  if (state.courier.invulnTimer > 0) {
+    state.courier.invulnTimer = Math.max(0, state.courier.invulnTimer - dt);
+  } else {
+    const hitHazard = checkHazardCollision(state.courier, state.hazards);
+    if (hitHazard) {
+      state.score = Math.max(0, state.score - 50);
+      state.courier.invulnTimer = 1.2;
+      state.courier.vy = -260;
+      state.courier.vx = state.courier.x < hitHazard.x ? -220 : 220;
+      state.courier.onGround = false;
+    }
+  }
 
   for (let i = 0; i < state.activeTargets.length; i++) {
     state.royalMessage.targetIndex = state.activeTargets[i];

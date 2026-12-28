@@ -7,6 +7,7 @@ import {
 } from "./config.js";
 import { renderCastleEnvironment } from "./environment.js";
 import { renderCourier } from "./courier.js";
+import { renderHazards } from "./hazards.js";
 import { renderRoyalMessage } from "./message.js";
 import { renderObstacles } from "./obstacles.js";
 import { createInitialState, startNextLevel, startShift, togglePause, updateGameState } from "./state.js";
@@ -171,7 +172,11 @@ function render(context) {
   renderObstacles(context, state.level);
 
   if (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.PAUSED) {
-    renderCourier(context, state.courier);
+    renderHazards(context, state.hazards, state.elapsedTime);
+    const blinkHide = state.courier.invulnTimer > 0 && Math.floor(state.elapsedTime * 16) % 2 === 0;
+    if (!blinkHide) {
+      renderCourier(context, state.courier);
+    }
     renderRoyalMessage(context, state.courier, state.royalMessage, state.elapsedTime);
     renderHUD(context);
     renderTutorialBanner(context);
