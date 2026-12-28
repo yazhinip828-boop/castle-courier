@@ -112,6 +112,29 @@ function renderHUD(context) {
   context.fillText(`Time: ${Math.ceil(state.timeRemaining)}s`, LOGICAL_WIDTH - 32, 35);
 }
 
+function renderTutorialBanner(context) {
+  if (state.tutorialStep === 0 || state.mode !== GAME_STATES.PLAYING) {
+    return;
+  }
+
+  const text =
+    state.tutorialStep === 1
+      ? "Step 1 of 2: Move (A/D or Arrows) & Jump (W/Space) over crates and pillars"
+      : "Step 2 of 2: Reach the glowing beacon to deliver the Royal Message!";
+
+  context.fillStyle = "rgba(14, 19, 32, 0.85)";
+  context.fillRect(140, 64, LOGICAL_WIDTH - 280, 30);
+  context.strokeStyle = PALETTE.royalGold;
+  context.lineWidth = 1;
+  context.strokeRect(140, 64, LOGICAL_WIDTH - 280, 30);
+
+  context.fillStyle = PALETTE.torchCore;
+  context.font = "bold 13px system-ui, sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(text, LOGICAL_WIDTH / 2, 79);
+}
+
 function renderOverlay(context, title, subtitle) {
   context.fillStyle = "rgba(10, 14, 24, 0.72)";
   context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -138,6 +161,7 @@ function render(context) {
     renderCourier(context, state.courier);
     renderRoyalMessage(context, state.courier, state.royalMessage, state.elapsedTime);
     renderHUD(context);
+    renderTutorialBanner(context);
   }
 
   if (state.mode === GAME_STATES.TITLE) {

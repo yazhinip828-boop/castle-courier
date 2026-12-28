@@ -9,6 +9,7 @@ export function createInitialState() {
     elapsedTime: 0,
     score: 0,
     deliveriesCompleted: 0,
+    tutorialStep: 1,
     activeTargetIndex: 0,
     royalMessage: null,
     courier: createCourier(),
@@ -21,6 +22,7 @@ export function startShift(state) {
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.score = 0;
   state.deliveriesCompleted = 0;
+  state.tutorialStep = 1;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
   state.activeTargetIndex = state.royalMessage.targetIndex;
   state.courier = createCourier();
@@ -52,6 +54,11 @@ export function updateGameState(state, dt) {
   if (checkMessageDelivery(state.courier, state.royalMessage, CASTLE_ZONES)) {
     state.score += state.royalMessage.points;
     state.deliveriesCompleted += 1;
+    if (state.tutorialStep === 1) {
+      state.tutorialStep = 2;
+    } else if (state.tutorialStep === 2) {
+      state.tutorialStep = 0;
+    }
     state.royalMessage = createRoyalMessage(CASTLE_ZONES, state.activeTargetIndex);
     state.activeTargetIndex = state.royalMessage.targetIndex;
   }

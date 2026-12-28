@@ -1,5 +1,5 @@
 import { PALETTE } from "./config.js";
-import { resolveObstacleCollisions } from "./obstacles.js";
+import { resolveHorizontalCollisions, resolveVerticalCollisions } from "./obstacles.js";
 
 const GRAVITY = 1100;
 const MAX_SPEED = 260;
@@ -89,13 +89,8 @@ export function updateCourier(courier, keys, dt) {
     courier.vy *= 0.55;
   }
 
-  const prevX = courier.x;
-  const prevY = courier.y;
+  // Horizontal movement & collision
   courier.x += courier.vx * dt;
-  courier.vy += GRAVITY * dt;
-  courier.y += courier.vy * dt;
-
-  // Keep inside castle walls
   if (courier.x < 58) {
     courier.x = 58;
     courier.vx = 0;
@@ -103,8 +98,14 @@ export function updateCourier(courier, keys, dt) {
     courier.x = 902;
     courier.vx = 0;
   }
+  resolveHorizontalCollisions(courier);
 
-  // Platform collision: upper gallery (one-way from above)
+  // Vertical movement & platform/obstacle collision
+  const prevY = courier.y;
+  courier.vy += GRAVITY * dt;
+  courier.y += courier.vy * dt;
+  courier.onGround = false;
+
   const onGalleryX = courier.x >= GALLERY_MIN_X && courier.x <= GALLERY_MAX_X;
   if (onGalleryX && courier.vy >= 0 && prevY <= GALLERY_Y && courier.y >= GALLERY_Y) {
     courier.y = GALLERY_Y;
@@ -114,11 +115,9 @@ export function updateCourier(courier, keys, dt) {
     courier.y = GROUND_Y;
     courier.vy = 0;
     courier.onGround = true;
-  } else if (courier.y < GROUND_Y && !(onGalleryX && courier.y === GALLERY_Y)) {
-    courier.onGround = false;
   }
 
-  resolveObstacleCollisions(courier, prevX, prevY);
+  resolveVerticalCollisions(courier);
 
   // Animation state
   if (!courier.onGround) {

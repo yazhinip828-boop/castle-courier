@@ -12,48 +12,50 @@ export const CASTLE_OBSTACLES = [
   { x: 530, y: 234, width: 28, height: 36, type: "barrier" },
 ];
 
-export function resolveObstacleCollisions(courier, prevX, prevY) {
+function getCourierBox(courier) {
   const halfW = courier.width / 2;
-  const height = courier.height;
+  return {
+    left: courier.x - halfW,
+    right: courier.x + halfW,
+    top: courier.y - courier.height,
+    bottom: courier.y,
+    halfW,
+  };
+}
 
+export function resolveHorizontalCollisions(courier) {
   for (const obs of CASTLE_OBSTACLES) {
-    const left = courier.x - halfW;
-    const right = courier.x + halfW;
-    const top = courier.y - height;
-    const bottom = courier.y;
-
+    const box = getCourierBox(courier);
     const obsRight = obs.x + obs.width;
     const obsBottom = obs.y + obs.height;
 
-    const overlapsX = right > obs.x && left < obsRight;
-    const overlapsY = bottom > obs.y && top < obsBottom;
-
-    if (!overlapsX || !overlapsY) {
-      continue;
+    if (box.right > obs.x && box.left < obsRight && box.bottom > obs.y && box.top < obsBottom) {
+      if (courier.vx > 0) {
+        courier.x = obs.x - box.halfW;
+        courier.vx = 0;
+      } else if (courier.vx < 0) {
+        courier.x = obsRight + box.halfW;
+        courier.vx = 0;
+      }
     }
+  }
+}
 
-    // Landing on top of obstacle
-    if (prevY <= obs.y && courier.vy >= 0) {
-      courier.y = obs.y;
-      courier.vy = 0;
-      courier.onGround = true;
-      continue;
-    }
+export function resolveVerticalCollisions(courier) {
+  for (const obs of CASTLE_OBSTACLES) {
+    const box = getCourierBox(courier);
+    const obsRight = obs.x + obs.width;
+    const obsBottom = obs.y + obs.height;
 
-    // Hitting underside of obstacle
-    if (prevY - height >= obsBottom && courier.vy < 0) {
-      courier.y = obsBottom + height;
-      courier.vy = 0;
-      continue;
-    }
-
-    // Horizontal side collision
-    if (prevX + halfW <= obs.x) {
-      courier.x = obs.x - halfW;
-      courier.vx = 0;
-    } else if (prevX - halfW >= obsRight) {
-      courier.x = obsRight + halfW;
-      courier.vx = 0;
+    if (box.right > obs.x && box.left < obsRight && box.bottom > obs.y && box.top < obsBottom) {
+      if (courier.vy >= 0) {
+        courier.y = obs.y;
+        courier.vy = 0;
+        courier.onGround = true;
+      } else {
+        courier.y = obsBottom + courier.height;
+        courier.vy = 0;
+      }
     }
   }
 }
@@ -61,7 +63,6 @@ export function resolveObstacleCollisions(courier, prevX, prevY) {
 export function renderObstacles(ctx) {
   for (const obs of CASTLE_OBSTACLES) {
     if (obs.type === "pillar") {
-      // Stone pillar with capital & base
       ctx.fillStyle = PALETTE.stoneLight;
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
       ctx.fillStyle = PALETTE.stoneHighlight;
@@ -71,7 +72,6 @@ export function renderObstacles(ctx) {
       ctx.lineWidth = 1.5;
       ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
     } else if (obs.type === "crate") {
-      // Wooden supply crate with diagonal brace
       ctx.fillStyle = PALETTE.woodDark;
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
       ctx.strokeStyle = PALETTE.woodLight;
@@ -82,7 +82,6 @@ export function renderObstacles(ctx) {
       ctx.lineTo(obs.x + obs.width - 2, obs.y + obs.height - 2);
       ctx.stroke();
     } else {
-      // Castle stone/iron barrier on upper gallery
       ctx.fillStyle = PALETTE.stoneMid;
       ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
       ctx.fillStyle = PALETTE.royalGold;
