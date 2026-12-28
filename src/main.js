@@ -13,6 +13,7 @@ import { renderObstacles } from "./obstacles.js";
 import { createInitialState, startNextLevel, startShift, togglePause, updateGameState } from "./state.js";
 import { isPointInPlayButton, renderTitleScreen } from "./titleScreen.js";
 import { isPointInNextLevelButton, renderCompletionScreen } from "./completionScreen.js";
+import { isPointInRetryButton, renderGameOverScreen } from "./gameOverScreen.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -25,6 +26,7 @@ const state = createInitialState();
 let lastTime = 0;
 let isHoveringPlay = false;
 let isHoveringNext = false;
+let isHoveringRetry = false;
 
 function getCanvasCoords(event) {
   const rect = canvas.getBoundingClientRect();
@@ -47,11 +49,20 @@ canvas.addEventListener("mousemove", (event) => {
   if (state.mode === GAME_STATES.SHIFT_COMPLETE) {
     isHoveringNext = isPointInNextLevelButton(x, y);
     isHoveringPlay = false;
+    isHoveringRetry = false;
     canvas.style.cursor = isHoveringNext ? "pointer" : "default";
+    return;
+  }
+  if (state.mode === GAME_STATES.GAME_OVER) {
+    isHoveringRetry = isPointInRetryButton(x, y);
+    isHoveringPlay = false;
+    isHoveringNext = false;
+    canvas.style.cursor = isHoveringRetry ? "pointer" : "default";
     return;
   }
   isHoveringPlay = false;
   isHoveringNext = false;
+  isHoveringRetry = false;
   canvas.style.cursor = "default";
 });
 
@@ -63,6 +74,9 @@ canvas.addEventListener("click", (event) => {
   } else if (state.mode === GAME_STATES.SHIFT_COMPLETE && isPointInNextLevelButton(x, y)) {
     canvas.style.cursor = "default";
     startNextLevel(state);
+  } else if (state.mode === GAME_STATES.GAME_OVER && isPointInRetryButton(x, y)) {
+    canvas.style.cursor = "default";
+    startShift(state);
   }
 });
 
@@ -79,14 +93,19 @@ window.addEventListener("keydown", (event) => {
   state.keys.add(event.code);
 
   if (event.code === "Enter" || event.code === "Space") {
-    if (state.mode === GAME_STATES.TITLE) {
+    if (state.mode === GAME_STATES.TITLE || state.mode === GAME_STATES.GAME_OVER) {
       startShift(state);
     } else if (state.mode === GAME_STATES.SHIFT_COMPLETE) {
       startNextLevel(state);
     }
   } else if (event.code === "KeyP" || event.code === "Escape") {
     togglePause(state);
-  } else if (event.code === "KeyR" && (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.SHIFT_COMPLETE)) {
+  } else if (
+    event.code === "KeyR" &&
+    (state.mode === GAME_STATES.PLAYING ||
+      state.mode === GAME_STATES.SHIFT_COMPLETE ||
+      state.mode === GAME_STATES.GAME_OVER)
+  ) {
     startShift(state);
   }
 });
@@ -190,6 +209,8 @@ function render(context) {
     renderOverlay(context, "Paused", "Press P or Esc to resume");
   } else if (state.mode === GAME_STATES.SHIFT_COMPLETE) {
     renderCompletionScreen(context, state, isHoveringNext);
+  } else if (state.mode === GAME_STATES.GAME_OVER) {
+    renderGameOverScreen(context, state, isHoveringRetry);
   }
 }
 

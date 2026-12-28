@@ -11,6 +11,7 @@ export function createInitialState() {
     elapsedTime: 0,
     score: 0,
     deliveriesCompleted: 0,
+    requiredDeliveries: 3,
     streak: 0,
     tutorialStep: 1,
     activeTargets: [0],
@@ -32,6 +33,7 @@ export function startShift(state) {
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.score = 0;
   state.deliveriesCompleted = 0;
+  state.requiredDeliveries = 3;
   state.streak = 0;
   state.tutorialStep = 1;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
@@ -45,6 +47,7 @@ export function startNextLevel(state) {
   state.level += 1;
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.deliveriesCompleted = 0;
+  state.requiredDeliveries = 3 + (state.level - 1);
   state.streak = 0;
   state.tutorialStep = 0;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
@@ -72,7 +75,10 @@ export function updateGameState(state, dt) {
 
   state.timeRemaining = Math.max(0, state.timeRemaining - dt);
   if (state.timeRemaining <= 0) {
-    state.mode = GAME_STATES.SHIFT_COMPLETE;
+    state.mode =
+      state.deliveriesCompleted >= state.requiredDeliveries
+        ? GAME_STATES.SHIFT_COMPLETE
+        : GAME_STATES.GAME_OVER;
     return;
   }
 
