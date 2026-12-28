@@ -8,6 +8,7 @@ import {
 import { renderCastleEnvironment } from "./environment.js";
 import { renderCourier } from "./courier.js";
 import { renderRoyalMessage } from "./message.js";
+import { renderObstacles } from "./obstacles.js";
 import { createInitialState, startShift, togglePause, updateGameState } from "./state.js";
 import { isPointInPlayButton, renderTitleScreen } from "./titleScreen.js";
 
@@ -131,6 +132,7 @@ function render(context) {
   context.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
   renderCastleEnvironment(context, state.elapsedTime, state.activeTargetIndex);
+  renderObstacles(context);
 
   if (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.PAUSED) {
     renderCourier(context, state.courier);

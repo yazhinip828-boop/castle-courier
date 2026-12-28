@@ -1,4 +1,5 @@
 import { PALETTE } from "./config.js";
+import { resolveObstacleCollisions } from "./obstacles.js";
 
 const GRAVITY = 1100;
 const MAX_SPEED = 260;
@@ -88,6 +89,7 @@ export function updateCourier(courier, keys, dt) {
     courier.vy *= 0.55;
   }
 
+  const prevX = courier.x;
   const prevY = courier.y;
   courier.x += courier.vx * dt;
   courier.vy += GRAVITY * dt;
@@ -115,6 +117,8 @@ export function updateCourier(courier, keys, dt) {
   } else if (courier.y < GROUND_Y && !(onGalleryX && courier.y === GALLERY_Y)) {
     courier.onGround = false;
   }
+
+  resolveObstacleCollisions(courier, prevX, prevY);
 
   // Animation state
   if (!courier.onGround) {
