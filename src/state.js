@@ -115,6 +115,7 @@ export function updateGameState(state, dt) {
       state.activeTargets[i] = nextTarget;
       state.royalMessage = createRoyalMessage(CASTLE_ZONES);
       state.royalMessage.targetIndex = state.activeTargets[0];
+      state.royalMessage.urgencyTimer = Math.max(8, 15 - (state.level - 1) * 2);
       break;
     }
   }

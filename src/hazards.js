@@ -1,13 +1,14 @@
 import { PALETTE } from "./config.js";
 
 export function createHazardsForLevel(level = 1) {
+  const speedScale = 1 + (level - 1) * 0.15;
   const hazards = [
     {
       x: 420,
       y: 430,
       minX: 390,
       maxX: 560,
-      speed: 95,
+      speed: 95 * speedScale,
       dir: 1,
       radius: 13,
     },
@@ -20,7 +21,7 @@ export function createHazardsForLevel(level = 1) {
         y: 430,
         minX: 620,
         maxX: 820,
-        speed: 130,
+        speed: 130 * speedScale,
         dir: -1,
         radius: 13,
       },
@@ -29,7 +30,7 @@ export function createHazardsForLevel(level = 1) {
         y: 270,
         minX: 360,
         maxX: 600,
-        speed: 115,
+        speed: 115 * speedScale,
         dir: 1,
         radius: 12,
       }
