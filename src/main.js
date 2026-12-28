@@ -1,3 +1,13 @@
+import {
+  CASTLE_ZONES,
+  GAME_STATES,
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  PALETTE,
+} from "./config.js";
+import { renderCastleEnvironment } from "./environment.js";
+import { createInitialState, startShift, togglePause, updateGameState } from "./state.js";
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -5,8 +15,8 @@ if (!ctx) {
   throw new Error("Failed to initialize 2D rendering context.");
 }
 
-const LOGICAL_WIDTH = 960;
-const LOGICAL_HEIGHT = 540;
+const state = createInitialState();
+let lastTime = 0;
 
 function initCanvas() {
   canvas.width = LOGICAL_WIDTH;
@@ -14,33 +24,96 @@ function initCanvas() {
   ctx.imageSmoothingEnabled = false;
 }
 
-let lastTime = 0;
+window.addEventListener("keydown", (event) => {
+  state.keys.add(event.code);
 
-function update(dt) {
-  // Game state updates go here (dt in seconds)
-  void dt;
+  if (event.code === "Enter" || event.code === "Space") {
+    if (state.mode === GAME_STATES.TITLE || state.mode === GAME_STATES.SHIFT_COMPLETE) {
+      startShift(state);
+    }
+  } else if (event.code === "KeyP" || event.code === "Escape") {
+    togglePause(state);
+  } else if (event.code === "KeyR" && state.mode === GAME_STATES.PLAYING) {
+    startShift(state);
+  }
+});
+
+window.addEventListener("keyup", (event) => {
+  state.keys.delete(event.code);
+});
+
+function renderHUD(context) {
+  context.fillStyle = PALETTE.hudBg;
+  context.fillRect(16, 14, LOGICAL_WIDTH - 32, 42);
+  context.strokeStyle = PALETTE.stoneLight;
+  context.lineWidth = 1;
+  context.strokeRect(16, 14, LOGICAL_WIDTH - 32, 42);
+
+  const activeZone = CASTLE_ZONES[state.activeTargetIndex];
+
+  context.fillStyle = PALETTE.textPrimary;
+  context.font = "bold 15px system-ui, sans-serif";
+  context.textBaseline = "middle";
+
+  context.textAlign = "left";
+  context.fillText(`Score: ${state.score}  |  Deliveries: ${state.deliveriesCompleted}`, 32, 35);
+
+  context.textAlign = "center";
+  context.fillStyle = activeZone.color;
+  context.fillText(`Next Delivery: ${activeZone.name}`, LOGICAL_WIDTH / 2, 35);
+
+  context.textAlign = "right";
+  context.fillStyle = state.timeRemaining <= 15 ? PALETTE.royalCrimson : PALETTE.royalGold;
+  context.fillText(`Time: ${Math.ceil(state.timeRemaining)}s`, LOGICAL_WIDTH - 32, 35);
+}
+
+function renderOverlay(context, title, subtitle) {
+  context.fillStyle = "rgba(10, 14, 24, 0.72)";
+  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+
+  context.fillStyle = PALETTE.royalGold;
+  context.font = "bold 36px system-ui, sans-serif";
+  context.fillText(title, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 24);
+
+  context.fillStyle = PALETTE.textPrimary;
+  context.font = "18px system-ui, sans-serif";
+  context.fillText(subtitle, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 22);
 }
 
 function render(context) {
   context.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-  // Background
-  context.fillStyle = "#1f2433";
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  renderCastleEnvironment(context, state.elapsedTime, state.activeTargetIndex);
 
-  // Placeholder status text
-  context.fillStyle = "#e6e8f0";
-  context.font = "20px system-ui, sans-serif";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText("2D Castle Courier — Canvas Ready", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2);
+  if (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.PAUSED) {
+    renderHUD(context);
+  }
+
+  if (state.mode === GAME_STATES.TITLE) {
+    renderOverlay(
+      context,
+      "2D Castle Courier",
+      "Press Enter or Space to begin your shift"
+    );
+  } else if (state.mode === GAME_STATES.PAUSED) {
+    renderOverlay(context, "Paused", "Press P or Esc to resume");
+  } else if (state.mode === GAME_STATES.SHIFT_COMPLETE) {
+    renderOverlay(
+      context,
+      "Shift Complete",
+      `Deliveries: ${state.deliveriesCompleted}  |  Score: ${state.score}  —  Press Enter to play again`
+    );
+  }
 }
 
 function gameLoop(timestamp) {
   const dt = lastTime ? Math.min((timestamp - lastTime) / 1000, 0.1) : 0;
   lastTime = timestamp;
 
-  update(dt);
+  updateGameState(state, dt);
   render(ctx);
 
   requestAnimationFrame(gameLoop);
