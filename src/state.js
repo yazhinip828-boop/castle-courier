@@ -5,6 +5,7 @@ import { checkMessageDelivery, createRoyalMessage } from "./message.js";
 export function createInitialState() {
   return {
     mode: GAME_STATES.TITLE,
+    level: 1,
     timeRemaining: SHIFT_DURATION_SECONDS,
     elapsedTime: 0,
     score: 0,
@@ -19,10 +20,22 @@ export function createInitialState() {
 
 export function startShift(state) {
   state.mode = GAME_STATES.PLAYING;
+  state.level = 1;
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.score = 0;
   state.deliveriesCompleted = 0;
   state.tutorialStep = 1;
+  state.royalMessage = createRoyalMessage(CASTLE_ZONES);
+  state.activeTargetIndex = state.royalMessage.targetIndex;
+  state.courier = createCourier();
+}
+
+export function startNextLevel(state) {
+  state.mode = GAME_STATES.PLAYING;
+  state.level += 1;
+  state.timeRemaining = SHIFT_DURATION_SECONDS;
+  state.deliveriesCompleted = 0;
+  state.tutorialStep = 0;
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
   state.activeTargetIndex = state.royalMessage.targetIndex;
   state.courier = createCourier();
