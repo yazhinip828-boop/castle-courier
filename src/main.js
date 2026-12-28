@@ -7,6 +7,7 @@ import {
 } from "./config.js";
 import { renderCastleEnvironment } from "./environment.js";
 import { renderCourier } from "./courier.js";
+import { renderRoyalMessage } from "./message.js";
 import { createInitialState, startShift, togglePause, updateGameState } from "./state.js";
 import { isPointInPlayButton, renderTitleScreen } from "./titleScreen.js";
 
@@ -102,7 +103,8 @@ function renderHUD(context) {
 
   context.textAlign = "center";
   context.fillStyle = activeZone.color;
-  context.fillText(`Next Delivery: ${activeZone.name}`, LOGICAL_WIDTH / 2, 35);
+  const msgTitle = state.royalMessage ? state.royalMessage.title : "Royal Message";
+  context.fillText(`${msgTitle} → ${activeZone.name}`, LOGICAL_WIDTH / 2, 35);
 
   context.textAlign = "right";
   context.fillStyle = state.timeRemaining <= 15 ? PALETTE.royalCrimson : PALETTE.royalGold;
@@ -132,6 +134,7 @@ function render(context) {
 
   if (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.PAUSED) {
     renderCourier(context, state.courier);
+    renderRoyalMessage(context, state.courier, state.royalMessage, state.elapsedTime);
     renderHUD(context);
   }
 

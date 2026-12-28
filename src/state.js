@@ -1,5 +1,6 @@
 import { CASTLE_ZONES, GAME_STATES, SHIFT_DURATION_SECONDS } from "./config.js";
 import { createCourier, updateCourier } from "./courier.js";
+import { checkMessageDelivery, createRoyalMessage } from "./message.js";
 
 export function createInitialState() {
   return {
@@ -9,6 +10,7 @@ export function createInitialState() {
     score: 0,
     deliveriesCompleted: 0,
     activeTargetIndex: 0,
+    royalMessage: null,
     courier: createCourier(),
     keys: new Set(),
   };
@@ -19,7 +21,8 @@ export function startShift(state) {
   state.timeRemaining = SHIFT_DURATION_SECONDS;
   state.score = 0;
   state.deliveriesCompleted = 0;
-  state.activeTargetIndex = Math.floor(Math.random() * CASTLE_ZONES.length);
+  state.royalMessage = createRoyalMessage(CASTLE_ZONES);
+  state.activeTargetIndex = state.royalMessage.targetIndex;
   state.courier = createCourier();
 }
 
@@ -45,4 +48,11 @@ export function updateGameState(state, dt) {
   }
 
   updateCourier(state.courier, state.keys, dt);
+
+  if (checkMessageDelivery(state.courier, state.royalMessage, CASTLE_ZONES)) {
+    state.score += state.royalMessage.points;
+    state.deliveriesCompleted += 1;
+    state.royalMessage = createRoyalMessage(CASTLE_ZONES, state.activeTargetIndex);
+    state.activeTargetIndex = state.royalMessage.targetIndex;
+  }
 }
