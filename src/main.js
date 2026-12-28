@@ -123,8 +123,9 @@ function renderHUD(context) {
   context.fillText(`${msgTitle} → ${targetNames}`, LOGICAL_WIDTH / 2, 35);
 
   context.textAlign = "right";
+  const statusLabel = state.mode === GAME_STATES.PAUSED ? "PAUSED" : "ACTIVE";
   context.fillStyle = state.timeRemaining <= 15 ? PALETTE.royalCrimson : PALETTE.royalGold;
-  context.fillText(`Time: ${Math.ceil(state.timeRemaining)}s`, LOGICAL_WIDTH - 32, 35);
+  context.fillText(`[${statusLabel}]  Time: ${Math.ceil(state.timeRemaining)}s`, LOGICAL_WIDTH - 32, 35);
 }
 
 function renderTutorialBanner(context) {
