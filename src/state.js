@@ -1,4 +1,5 @@
 import { CASTLE_ZONES, GAME_STATES, SHIFT_DURATION_SECONDS } from "./config.js";
+import { createCourier, updateCourier } from "./courier.js";
 
 export function createInitialState() {
   return {
@@ -8,6 +9,7 @@ export function createInitialState() {
     score: 0,
     deliveriesCompleted: 0,
     activeTargetIndex: 0,
+    courier: createCourier(),
     keys: new Set(),
   };
 }
@@ -18,6 +20,7 @@ export function startShift(state) {
   state.score = 0;
   state.deliveriesCompleted = 0;
   state.activeTargetIndex = Math.floor(Math.random() * CASTLE_ZONES.length);
+  state.courier = createCourier();
 }
 
 export function togglePause(state) {
@@ -38,5 +41,8 @@ export function updateGameState(state, dt) {
   state.timeRemaining = Math.max(0, state.timeRemaining - dt);
   if (state.timeRemaining <= 0) {
     state.mode = GAME_STATES.SHIFT_COMPLETE;
+    return;
   }
+
+  updateCourier(state.courier, state.keys, dt);
 }

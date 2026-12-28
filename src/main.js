@@ -6,6 +6,7 @@ import {
   PALETTE,
 } from "./config.js";
 import { renderCastleEnvironment } from "./environment.js";
+import { renderCourier } from "./courier.js";
 import { createInitialState, startShift, togglePause, updateGameState } from "./state.js";
 import { isPointInPlayButton, renderTitleScreen } from "./titleScreen.js";
 
@@ -123,6 +124,7 @@ function render(context) {
   renderCastleEnvironment(context, state.elapsedTime, state.activeTargetIndex);
 
   if (state.mode === GAME_STATES.PLAYING || state.mode === GAME_STATES.PAUSED) {
+    renderCourier(context, state.courier);
     renderHUD(context);
   }
 
