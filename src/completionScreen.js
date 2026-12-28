@@ -49,10 +49,12 @@ export function renderCompletionScreen(ctx, state, isHoveringNext) {
   ctx.fillText("Royal Shift Accomplished!", LOGICAL_WIDTH / 2, cardY + 84);
 
   // Stats summary
+  const grade =
+    state.score >= 800 ? "S" : state.score >= 500 ? "A" : state.score >= 250 ? "B" : "C";
   ctx.fillStyle = PALETTE.textPrimary;
   ctx.font = "18px system-ui, sans-serif";
   ctx.fillText(
-    `Deliveries Completed: ${state.deliveriesCompleted}   •   Score: ${state.score}`,
+    `Deliveries: ${state.deliveriesCompleted}   •   Score: ${state.score}   •   Grade: ${grade}`,
     LOGICAL_WIDTH / 2,
     cardY + 142
   );
