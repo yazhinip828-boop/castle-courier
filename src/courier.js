@@ -1,4 +1,5 @@
 import { PALETTE } from "./config.js";
+import { playJumpSound } from "./audio.js";
 import { resolveHorizontalCollisions, resolveVerticalCollisions } from "./obstacles.js";
 
 const GRAVITY = 1100;
@@ -82,6 +83,7 @@ export function updateCourier(courier, keys, dt, level = 1) {
     courier.onGround = false;
     courier.coyoteTimer = 0;
     courier.jumpBufferTimer = 0;
+    playJumpSound();
   }
 
   // Variable jump height when releasing jump early

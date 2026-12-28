@@ -7,6 +7,7 @@ import {
 } from "./config.js";
 import { renderCastleEnvironment } from "./environment.js";
 import { renderCourier } from "./courier.js";
+import { renderEffects } from "./effects.js";
 import { renderHazards } from "./hazards.js";
 import { renderRoyalMessage } from "./message.js";
 import { renderObstacles } from "./obstacles.js";
@@ -200,6 +201,7 @@ function render(context) {
       renderCourier(context, state.courier);
     }
     renderRoyalMessage(context, state.courier, state.royalMessage, state.elapsedTime);
+    renderEffects(context, state.effects);
     renderHUD(context);
     renderTutorialBanner(context);
   }

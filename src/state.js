@@ -1,5 +1,7 @@
 import { CASTLE_ZONES, GAME_STATES, SHIFT_DURATION_SECONDS } from "./config.js";
+import { playDeliverySound, playHitSound, startBackgroundMusic } from "./audio.js";
 import { createCourier, updateCourier } from "./courier.js";
+import { createEffects, spawnDeliveryEffect, spawnHitEffect, updateEffects } from "./effects.js";
 import { checkHazardCollision, createHazardsForLevel, updateHazards } from "./hazards.js";
 import { checkMessageDelivery, createRoyalMessage } from "./message.js";
 
@@ -17,6 +19,7 @@ export function createInitialState() {
     activeTargets: [0],
     royalMessage: null,
     hazards: [],
+    effects: createEffects(),
     courier: createCourier(),
     keys: new Set(),
   };
@@ -39,7 +42,9 @@ export function startShift(state) {
   state.royalMessage = createRoyalMessage(CASTLE_ZONES);
   state.activeTargets = [state.royalMessage.targetIndex];
   state.hazards = createHazardsForLevel(1);
+  state.effects = createEffects();
   state.courier = createCourier();
+  startBackgroundMusic();
 }
 
 export function startNextLevel(state) {
@@ -55,6 +60,7 @@ export function startNextLevel(state) {
   const second = pickDistinctTarget([first]);
   state.activeTargets = [first, second];
   state.hazards = createHazardsForLevel(state.level);
+  state.effects = createEffects();
   state.courier = createCourier();
 }
 
@@ -84,6 +90,7 @@ export function updateGameState(state, dt) {
 
   updateCourier(state.courier, state.keys, dt, state.level);
   updateHazards(state.hazards, dt);
+  updateEffects(state.effects, dt);
 
   if (state.royalMessage) {
     state.royalMessage.urgencyTimer = Math.max(0, state.royalMessage.urgencyTimer - dt);
@@ -100,6 +107,8 @@ export function updateGameState(state, dt) {
       state.courier.vy = -260;
       state.courier.vx = state.courier.x < hitHazard.x ? -220 : 220;
       state.courier.onGround = false;
+      playHitSound();
+      spawnHitEffect(state.effects, state.courier.x, state.courier.y);
     }
   }
 
@@ -110,8 +119,12 @@ export function updateGameState(state, dt) {
       state.streak += 1;
       const streakBonus = (state.streak - 1) * 25;
       const speedBonus = state.royalMessage.urgencyTimer > 0 ? 50 : 0;
-      state.score += state.royalMessage.points + streakBonus + speedBonus;
+      const gained = state.royalMessage.points + streakBonus + speedBonus;
+      state.score += gained;
       state.deliveriesCompleted += 1;
+      playDeliverySound();
+      const zone = CASTLE_ZONES[state.activeTargets[i]];
+      spawnDeliveryEffect(state.effects, zone.x, zone.y, `+${gained}`, zone.color);
       if (state.tutorialStep === 1) {
         state.tutorialStep = 2;
       } else if (state.tutorialStep === 2) {
